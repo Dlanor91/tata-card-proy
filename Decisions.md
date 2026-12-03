@@ -146,3 +146,49 @@ Skill `frontend-conventions-es` (sección de commits) y práctica del equipo.
 ### Alternativas descartadas
 
 - Asuntos solo en inglés como estilo por defecto del equipo.
+
+---
+
+## DEC-005 — Favoritos que sobreviven al limpiar ítems
+
+- Fecha: 2026-12-03
+- Estado: Aceptada
+
+### Contexto
+
+Hay productos que se compran con frecuencia y se cargan en cada compra semanal. «Limpiar ítems» borraba todas las filas, obligando a reescribir también esos ítems habituales.
+
+### Problema
+
+Limpiar para una compra nueva debe ser rápido, pero conservar un ítem frecuente no debe conservar su cantidad ni su precio: ambos pueden variar en cada compra.
+
+### Opciones consideradas
+
+1. Seguir borrando todo al limpiar (comportamiento anterior)
+2. Lista separada de favoritos/plantilla, con pantalla o menú propio para reinsertarlos
+3. Flag `isFavorite` por fila, con estrella en la celda de descripción
+
+### Decisión
+
+Opción 3. Cada fila puede marcarse favorita con una estrella dentro de la celda de descripción, sin agregar una columna a la tabla. Al confirmar «Limpiar ítems»:
+
+- Las filas no favoritas se eliminan.
+- Cada favorita con descripción se conserva en su orden, con `quantity: 0` y `unitPrice: 0` (el usuario eligió explícitamente `0` y no el `1` de una fila nueva).
+- Sin favoritas, queda una fila vacía como antes.
+
+La papelera elimina la fila completa, también si es favorita: la estrella solo protege frente a limpiar. No se puede marcar favorita una fila sin descripción. El campo `isFavorite` se suma al JSON existente de `tata-card:vale-semanal:v1`; los datos sin ese campo se leen como no favoritos, sin cambiar la clave.
+
+### Justificación
+
+Cambio mínimo sobre el flujo actual: sin backend, sin pantalla nueva y sin romper el grid de la tabla, ya ajustado en móvil. El diálogo de limpiar informa cuántos favoritos se conservarán.
+
+### Consecuencias
+
+- El favorito actúa como plantilla de descripción reutilizable entre compras; cantidad y precio se cargan de nuevo cada vez.
+- Si solo quedan favoritas ya reseteadas, «Limpiar ítems» se deshabilita para no abrir un diálogo sin efecto.
+- Cambios futuros de esta regla deben mantener alineados código y documentos (ver regla en [Agent.md](Agent.md)).
+
+### Alternativas descartadas
+
+- Lista separada de favoritos: más UI y pasos para reinsertar ítems, innecesarios para este uso.
+- Columna nueva para la estrella: comprime el grid de la tabla en teléfono.

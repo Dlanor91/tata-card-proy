@@ -37,7 +37,7 @@ flowchart LR
 
 | Componente          | Responsabilidad                                                                                                                                                                                                 | Ubicación                                  |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| `HomePageComponent` | Signal de presupuesto, CRUD de filas, formato de moneda, alerta de sobrecupo, limpiar todo, confirmar borrado, reorder por drag, mover al final tras precio &gt; 0, aviso `beforeunload`, sync con localStorage | `src/app/home-page/home-page.component.ts` |
+| `HomePageComponent` | Signal de presupuesto, CRUD de filas, marcar/desmarcar favoritos, formato de moneda, alerta de sobrecupo, limpiar ítems preservando favoritos, confirmar borrado, reorder por drag, mover al final tras precio &gt; 0, aviso `beforeunload`, sync con localStorage | `src/app/home-page/home-page.component.ts` |
 | Template            | Estructura semántica: `section`, `table`, `dialog`, `output` para subtotales                                                                                                                                    | `home-page.component.html`                 |
 | Estilos             | Tabla en grid responsive (teléfono vs tablet+), diálogo, resumen de presupuesto                                                                                                                                 | `home-page.component.scss`                 |
 
@@ -55,14 +55,16 @@ flowchart LR
 4. En el constructor, se restaura desde `localStorage` si es válido.
 5. Precio &gt; 0 agenda mover esa fila al final tras 4 s sin más cambios de precio.
 6. Borrar / limpiar abre `<dialog>` con `showModal()`; confirmar muta `lines`.
+7. La estrella alterna `isFavorite` (no se puede marcar una fila sin descripción). Al confirmar limpiar: se eliminan las filas no favoritas y cada favorita con descripción se conserva en su orden, con `quantity: 0` y `unitPrice: 0`; si no hay favoritas, queda una fila vacía. Si solo quedan favoritas ya reseteadas, `canClearLines` deshabilita «Limpiar ítems».
 
 ## Persistencia de datos
 
 | Almacén        | Clave / path                | Contenido                                                                      |
 | -------------- | --------------------------- | ------------------------------------------------------------------------------ |
-| `localStorage` | `tata-card:vale-semanal:v1` | JSON: `weeklyBudget` (number), `lines` (`id`, `item`, `quantity`, `unitPrice`) |
+| `localStorage` | `tata-card:vale-semanal:v1` | JSON: `weeklyBudget` (number), `lines` (`id`, `item`, `quantity`, `unitPrice`, `isFavorite`) |
 
 - Presupuesto por defecto en vacío: **1755**.
+- `isFavorite` es aditivo sobre `v1`: datos guardados sin ese campo se restauran como no favoritos (`isFavorite: false` en `parseStoredLine`), sin cambiar `STORAGE_KEY`.
 - Sin sync de servidor; alcance por origen y navegador.
 - Fallos de modo privado / cuota se ignoran en los helpers de persistencia.
 

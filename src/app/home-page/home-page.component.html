@@ -56,7 +56,8 @@
     <table class="home-page__table">
       <caption id="items-caption" class="visually-hidden">
         Ítems del gasto semanal: nombre, cantidad, precio unitario y subtotal. Podés reordenar
-        arrastrando desde el asa.
+        arrastrando desde el asa y marcar favoritos con la estrella: al limpiar ítems se conservan
+        sin cantidad ni precio.
       </caption>
       <thead>
         <tr>
@@ -99,6 +100,20 @@
               </button>
             </td>
             <td class="home-page__td-item">
+              <button
+                type="button"
+                class="home-page__btn home-page__btn--favorite"
+                [class.home-page__btn--favorite-active]="line.isFavorite"
+                (click)="toggleFavorite(line.id)"
+                [disabled]="!line.isFavorite && !line.item.trim()"
+                [attr.aria-pressed]="line.isFavorite"
+                [title]="line.isFavorite ? 'Quitar de favoritos' : 'Marcar como favorito'"
+                [attr.aria-label]="line.isFavorite ? 'Quitar de favoritos' : 'Marcar como favorito'"
+              >
+                <span class="material-icons" aria-hidden="true">{{
+                  line.isFavorite ? 'star' : 'star_border'
+                }}</span>
+              </button>
               <input
                 class="home-page__input"
                 type="text"
@@ -209,7 +224,16 @@
     >
       <h2 id="confirm-clear-title" class="home-page__confirm-title">Limpiar ítems</h2>
       <p id="confirm-clear-message" class="home-page__confirm-message">
-        ¿Quieres eliminar todos los ítems y empezar de nuevo?
+        @if (favoriteCount() > 0) {
+          Se eliminarán los ítems no favoritos.
+          @if (favoriteCount() === 1) {
+            El favorito se conservará sin cantidad ni precio.
+          } @else {
+            Los {{ favoriteCount() }} favoritos se conservarán sin cantidad ni precio.
+          }
+        } @else {
+          ¿Quieres eliminar todos los ítems y empezar de nuevo?
+        }
       </p>
       <footer class="home-page__confirm-actions">
         <button

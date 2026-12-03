@@ -15,8 +15,9 @@ Llevar el cupo semanal (vale) sin depender de Excel ni de una app con cuenta/bac
 - Fijar el **monto total semanal** (por defecto **$ 1.755**; editable).
 - Registrar conceptos en una **tabla**: descripción, cantidad, precio por unidad.
 - Ver en tiempo real **consumido**, **disponible** y un aviso si te pasás del tope.
-- **Limpiar ítems** de una sola vez para empezar una compra nueva sin borrar fila por fila.
-- **Confirmación** al **eliminar** una fila o al **limpiar** todos los ítems: diálogo con **Sí** / **No**.
+- Marcar ítems frecuentes como **favoritos** con la estrella junto a la descripción (se habilita al cargar la descripción). Al **limpiar ítems**, los favoritos **se conservan solo con su descripción**: cantidad y precio vuelven a **0** porque pueden variar en cada compra.
+- **Limpiar ítems** de una sola vez para empezar una compra nueva sin borrar fila por fila: elimina los ítems no favoritos y resetea los favoritos.
+- **Confirmación** al **eliminar** una fila o al **limpiar** todos los ítems: diálogo con **Sí** / **No**. Al limpiar, el diálogo avisa cuántos favoritos se conservarán. Eliminar una fila con la papelera borra también un favorito: la estrella solo protege frente a «Limpiar ítems».
 - Al **ingresar un precio** (> 0), el ítem se considera comprado y **pasa al final** de la lista tras **unos 4 segundos** sin más cambios de precio (los de precio 0 quedan arriba).
 - **Reordenar** filas con **arrastrar y soltar** desde el asa de cada fila.
 

@@ -18,6 +18,8 @@ export interface BudgetLine {
   item: string;
   quantity: number;
   unitPrice: number;
+  /** Favorito: al limpiar ítems se conserva sin cantidad ni precio. */
+  isFavorite: boolean;
 }
 
 @Component({
@@ -97,15 +99,30 @@ export class HomePageComponent {
 
   readonly isOverBudget = computed(() => this.available() < 0);
 
-  /** Hay al menos un ítem con datos (o más de una fila) para poder limpiar. */
+  /**
+   * Limpiar cambia algo: hay filas para eliminar o favoritos con cantidad/precio para resetear.
+   * Si solo quedan favoritos ya reseteados, no tiene sentido abrir el diálogo.
+   */
   readonly canClearLines = computed(() => {
     const rows = this.lines();
-    if (rows.length > 1) {
+    const survivors = rows.filter((row) => row.isFavorite && row.item.trim() !== '');
+    if (survivors.length === 0) {
+      if (rows.length > 1) {
+        return true;
+      }
+      const [row] = rows;
+      return !!row && (row.item.trim() !== '' || row.quantity !== 1 || row.unitPrice !== 0);
+    }
+    if (rows.length !== survivors.length) {
       return true;
     }
-    const [row] = rows;
-    return !!row && (row.item.trim() !== '' || row.quantity !== 1 || row.unitPrice !== 0);
+    return survivors.some((row) => row.quantity !== 0 || row.unitPrice !== 0);
   });
+
+  /** Cantidad de favoritos que sobrevivirían al limpiar (con descripción). */
+  readonly favoriteCount = computed(
+    () => this.lines().filter((row) => row.isFavorite && row.item.trim() !== '').length
+  );
 
   /**
    * Hay cambios respecto al estado inicial: mostrar aviso al recargar o cerrar la pestaña.
@@ -178,6 +195,18 @@ export class HomePageComponent {
     }
   }
 
+  /** Marca/desmarca favorito. Sin descripción no se puede marcar (evita favoritos fantasma). */
+  toggleFavorite(id: string): void {
+    this.lines.update((rows) =>
+      rows.map((row) => {
+        if (row.id !== id || (!row.isFavorite && row.item.trim() === '')) {
+          return row;
+        }
+        return { ...row, isFavorite: !row.isFavorite };
+      })
+    );
+  }
+
   addLine(): void {
     this.lines.update((rows) => {
       const empty = this.createEmptyLine();
@@ -248,7 +277,10 @@ export class HomePageComponent {
 
   confirmClearLines(): void {
     this.clearAllMoveTimers();
-    this.lines.set([this.createEmptyLine()]);
+    const favorites = this.lines()
+      .filter((row) => row.isFavorite && row.item.trim() !== '')
+      .map((row) => ({ ...row, quantity: 0, unitPrice: 0 }));
+    this.lines.set(favorites.length > 0 ? favorites : [this.createEmptyLine()]);
     this.clearConfirmDialog()?.nativeElement.close();
   }
 
@@ -318,7 +350,7 @@ export class HomePageComponent {
   }
 
   private createEmptyLine(): BudgetLine {
-    return { id: crypto.randomUUID(), item: '', quantity: 1, unitPrice: 0 };
+    return { id: crypto.randomUUID(), item: '', quantity: 1, unitPrice: 0, isFavorite: false };
   }
 
   private clampQty(n: number): number {
@@ -401,6 +433,8 @@ export class HomePageComponent {
     const item = typeof r['item'] === 'string' ? r['item'] : '';
     const quantity = typeof r['quantity'] === 'number' ? this.clampQty(r['quantity']) : 1;
     const unitPrice = typeof r['unitPrice'] === 'number' ? this.clampMoney(r['unitPrice']) : 0;
-    return { id, item, quantity, unitPrice };
+    /** Datos v1 sin este campo se leen como no favorito. */
+    const isFavorite = r['isFavorite'] === true;
+    return { id, item, quantity, unitPrice, isFavorite };
   }
 }

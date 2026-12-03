@@ -21,6 +21,7 @@ Instrucciones para agentes de IA que trabajan en este repositorio. No es la guí
 - Commits en **español** con tipo Conventional Commits en inglés (`feat`, `fix`, …) al proponer mensajes.
 - **No añadir i18n**: app monolingüe (español). Solo si el usuario lo pide.
 - No hacer commit salvo que el usuario lo pida.
+- **Documentar siempre en los `.md`:** todo cambio de comportamiento o regla de negocio se refleja en el mismo cambio, en el documento que corresponda según la skill `document-repository` (`README.md` comportamiento visible, `Architecture.md` flujo/persistencia actuales, `Decisions.md` decisiones con trade-offs, este `Agent.md` reglas operativas). Sin duplicar el mismo párrafo en varios documentos.
 - No reescribir a la ligera la forma de `localStorage`; el restore/parse de `HomePageComponent` debe seguir compatible o migrar de forma explícita.
 - `@angular/material` **no** es dependencia; la UI es SCSS propio + CDK DragDrop. No asumir componentes Material.
 
@@ -41,6 +42,7 @@ Instrucciones para agentes de IA que trabajan en este repositorio. No es la guí
 - Mantener `ChangeDetectionStrategy.OnPush` en `HomePageComponent` salvo motivo claro.
 - Formato de moneda visible: `es-AR` / ARS vía `formatMoney`.
 - Acciones destructivas (borrar fila / limpiar todo) con el flujo `<dialog>` existente; no borrar datos en silencio.
+- Preservar la semántica de favoritos (`DEC-005`): limpiar conserva filas con `isFavorite` y descripción, reseteadas a `quantity: 0` / `unitPrice: 0`; la papelera sí elimina un favorito; no marcar favoritos sin descripción.
 - Respetar el layout CSS grid de la tabla para que CDK DragDrop siga midiendo bien las filas.
 - Seguir la skill `frontend-conventions-es` para commits, UI y componentes.
 
@@ -53,7 +55,7 @@ Instrucciones para agentes de IA que trabajan en este repositorio. No es la guí
 
 ## Zonas sensibles
 
-- Persistencia: `persistToLocalStorage` / `restoreFromLocalStorage` y `STORAGE_KEY`.
+- Persistencia: `persistToLocalStorage` / `restoreFromLocalStorage` y `STORAGE_KEY`. El parseo debe tolerar datos `v1` sin `isFavorite` (se leen como no favoritos).
 - Reorden automático tras editar precio: `MOVE_TO_END_DELAY_MS` (4000) y el mapa de timers — fácil de regresar la UX.
 - Secretos de deploy: el workflow usa `AZURE_STATIC_WEB_APPS_API_TOKEN_*` — nunca commitear tokens.
 - Presupuesto de estilos: en producción avisa si un estilo de componente supera ~10 kB (`home-page.component.scss` ya está cerca/sobre el warning).
@@ -80,7 +82,7 @@ Instrucciones para agentes de IA que trabajan en este repositorio. No es la guí
 2. Preservar el contrato de `localStorage` o documentar bump de clave/versión.
 3. Mantener HTML semántico en UI nueva (skill `frontend-conventions-es`).
 4. Correr `npm run build` tras cambios sustantivos; mirar warnings de style budget.
-5. Actualizar [README.md](README.md) / [Architecture.md](Architecture.md) si cambia comportamiento o estructura de forma relevante.
+5. Actualizar los `.md` que correspondan (ver regla «Documentar siempre en los `.md`»): comportamiento visible → [README.md](README.md), estructura/flujo/persistencia → [Architecture.md](Architecture.md), decisión relevante → [Decisions.md](Decisions.md), regla operativa → este archivo.
 
 ## Desconocido / Requiere confirmación
 
